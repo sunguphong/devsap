@@ -1649,13 +1649,33 @@
       "at": "2026-11-19T07:53:41.649Z",
       "agent": "PL",
       "text": "📚 지식 위키 정리 완료 — 보강 'RFC 조회 함수 모듈 설계 패턴', 보강 '메시지 클래스 선택과 번호 배정 기준', 보강 '테스트계 반영 전 점검 항목'"
+    },
+    {
+      "at": "2026-11-20T03:18:34.406Z",
+      "agent": "PL",
+      "text": "📚 이번 요청에서 배운 점을 지식 위키에 정리합니다."
+    },
+    {
+      "at": "2026-11-20T03:20:01.395Z",
+      "agent": "PL",
+      "text": "📚 지식 위키 정리 완료 — 보강 'ECC 7.40 시스템 ABAP 개발 제약', 보강 'SAP 시스템 미확인 상태에서 작업하는 방법'"
     }
   ],
   "createdAt": "2026-11-19T05:11:53.663Z",
-  "updatedAt": "2026-11-19T07:53:41.649Z",
+  "updatedAt": "2026-11-20T03:20:01.395Z",
   "lessons": {
-    "at": "2026-11-19T07:53:41.649Z",
+    "at": "2026-11-20T03:20:01.395Z",
     "docs": [
+      {
+        "title": "ECC 7.40 시스템 ABAP 개발 제약",
+        "action": "updated",
+        "summary": "설계서의 구문별 최소 SP 표(SP05 New Open SQL, SP08 인라인 INTO·xsdbool·FOR 금지), NEW 체인 대신 CREATE OBJECT 사용, FM 파라미터에 클래스 PUBLIC 타입을 써도 활성화된다는 확인 결과 추가"
+      },
+      {
+        "title": "SAP 시스템 미확인 상태에서 작업하는 방법",
+        "action": "updated",
+        "summary": "mrd-abap-rw에서 BAPIRET2 구조와 테이블 타입 조회 실패, SearchObject STRU 필터 미지원(500), 구조는 존재만 확인하라는 대응 추가"
+      },
       {
         "title": "RFC 조회 함수 모듈 설계 패턴",
         "action": "updated",

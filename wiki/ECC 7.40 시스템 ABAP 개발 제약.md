@@ -13,7 +13,7 @@ flowchart TD
   B -->|있음| Z["7.50 이상 - 이 문서 범위 밖"]
   C -->|있음| D["7.40 SP09 이상 7.50 미만으로 추정"]
   C -->|없음| E["SP08 이하 - FOR 반복식 등 재검토"]
-  D --> F["문법: New Open SQL, 인라인 선언, VALUE COND CONV FOR"]
+  D --> F["문법: New Open SQL, 인라인 선언, VALUE COND CONV, FOR xsdbool은 SP08"]
   D --> G["SELECT는 INTO, UP TO, WHERE, ORDER BY 순서"]
   D --> H{"OSQL·권한 테스트 더블 있음?"}
   H -->|없음| I["ABAP Unit은 DB 없는 정적 메서드·생성자·가드만"]
@@ -32,6 +32,9 @@ flowchart TD
 - SELECT 절 순서는 `INTO ... UP TO ... WHERE ... ORDER BY`로 씁니다. INTO를 끝에 두는 형태는 SP08 이상입니다. [[req:20261006-33d4fc|자재마스터 조회 리포트]]
 - 무제한 건수는 `UP TO 0 ROWS`에 기대지 말고 `cl_abap_math=>max_int4`(2,147,483,647, 시스템에서 상수 확인)를 넣으면 SELECT 분기 없이 처리됩니다. [[req:20261006-33d4fc|자재마스터 조회 리포트]]
 - `SET HANDLER ... FOR mo_salv->get_event( )`처럼 함수형 메서드 호출을 직접 쓰지 않고 `DATA(lo_events) = mo_salv->get_event( )`로 받은 참조 변수를 넘깁니다. 7.40에서 허용이 보장되지 않아 활성화 오류 위험이 있습니다. [[req:20261006-33d4fc|자재마스터 조회 리포트]]
+- 설계서에 **구문별 최소 SP 표**를 두고 개발·테스트가 그 표로 점검합니다. 자재 리스트 조회 FM에서 쓴 기준(SAP 표준 기준, 시스템 미확인): New Open SQL(쉼표 필드·`@` 호스트 변수·`UP TO @l_rows ROWS`) 7.40 SP05 / 인라인 `DATA( )`·`NEW #( )`·`COND #( )`·`VALUE #( )`·`CONV #( )` SP02 / `SELECT ... INTO TABLE @DATA( )` 인라인, `xsdbool( )`, `VALUE #( FOR )`·`REDUCE`·`FILTER` SP08 → 금지 또는 미사용. SP 추정이 "SP09 이상"이라도 SP08 구문은 피해 소스 요구 기준을 SP05로 낮게 유지했습니다. [[req:20261119-f26e72|자재 리스트 조회 펀션 신규 개발]]
+- `NEW zcl( )->execute( )`처럼 생성식에 메서드를 바로 잇지 않습니다. FM 본문은 `CREATE OBJECT lo_list` 후 `lo_list->execute( )`로 씁니다(설계가 `NEW #`도 허용했지만 호환이 확실한 쪽 선택). [[req:20261119-f26e72|자재 리스트 조회 펀션 신규 개발]]
+- 일반 FM 파라미터를 전역 클래스 PUBLIC 타입(`TYPE zcl_mm_mtart_matlist=>tt_list`)으로 선언해도 이 시스템에서 활성화됩니다(개발계 반영으로 확인). → [[신규 DDIC 없이 개발하는 방법]] [[req:20261119-f26e72|자재 리스트 조회 펀션 신규 개발]]
 - Text Symbol 리터럴(`'...'(c01)`)을 받는 파라미터는 `scrtext_l` 같은 고정 길이 타입 대신 `csequence`로 둡니다. [[req:20261006-33d4fc|자재마스터 조회 리포트]]
 - 해시/정렬 테이블에 `SELECT INTO TABLE`하면 키 중복 시 덤프가 납니다. 내부 테이블 키를 DB 기본키와 같게 두고(예: MAKT = MATNR+SPRAS, MBEW = MATNR+BWKEY+BWTAR 공란) 조건으로 1건을 보장합니다. [[req:20261006-33d4fc|자재마스터 조회 리포트]]
 

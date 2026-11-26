@@ -1,0 +1,96 @@
+{
+  "id": "20261126-cc3928",
+  "title": "SAP 국내스크랩 \"국내고철 지원급 적용 입고리스트\" 화면 추가요청 件",
+  "status": "in_progress",
+  "currentStage": "analysis",
+  "stages": {
+    "analysis": {
+      "status": "running",
+      "review": null,
+      "attempts": 1,
+      "directive": null,
+      "directives": [],
+      "startedAt": "2026-11-26T05:42:37.703Z",
+      "endedAt": null
+    },
+    "design": {
+      "status": "pending",
+      "review": null,
+      "attempts": 0,
+      "directive": null,
+      "directives": [],
+      "startedAt": null,
+      "endedAt": null
+    },
+    "development": {
+      "status": "pending",
+      "review": null,
+      "attempts": 0,
+      "directive": null,
+      "directives": [],
+      "startedAt": null,
+      "endedAt": null
+    },
+    "test": {
+      "status": "pending",
+      "review": null,
+      "attempts": 0,
+      "directive": null,
+      "directives": [],
+      "startedAt": null,
+      "endedAt": null
+    },
+    "deploy": {
+      "status": "pending",
+      "review": null,
+      "attempts": 0,
+      "directive": null,
+      "directives": [],
+      "startedAt": null,
+      "endedAt": null
+    }
+  },
+  "revisionCount": 0,
+  "deployConfig": null,
+  "deployResult": null,
+  "system": "srd-abap",
+  "logs": [
+    {
+      "at": "2026-11-26T05:42:37.478Z",
+      "agent": "PL",
+      "text": "새 개발 요청을 접수했습니다 (대상 시스템 srd-abap). 요구사항 분석부터 진행합니다."
+    },
+    {
+      "at": "2026-11-26T05:42:37.652Z",
+      "agent": "팀장",
+      "text": "📎 자료 첨부 — 붙여넣은 화면 오후 24232.png"
+    },
+    {
+      "at": "2026-11-26T05:42:37.703Z",
+      "agent": "요구사항 분석 담당",
+      "text": "작업을 시작합니다."
+    },
+    {
+      "at": "2026-11-26T05:42:37.709Z",
+      "agent": "PL",
+      "text": "sap-analyst 에이전트에게 작업을 지시했습니다."
+    },
+    {
+      "at": "2026-11-26T05:43:09.589Z",
+      "agent": "요구사항 분석 담당",
+      "text": "🔎 SAP 조회: GetTransaction ZRMM0285"
+    },
+    {
+      "at": "2026-11-26T05:43:09.787Z",
+      "agent": "요구사항 분석 담당",
+      "text": "🔎 SAP 조회: SearchObject *ZRMM0285*"
+    },
+    {
+      "at": "2026-11-26T05:43:19.457Z",
+      "agent": "요구사항 분석 담당",
+      "text": "🔎 SAP 조회: SearchObject ZRMM028*"
+    }
+  ],
+  "createdAt": "2026-11-26T05:42:37.468Z",
+  "updatedAt": "2026-11-26T05:43:19.457Z"
+}
