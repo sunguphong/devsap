@@ -310,11 +310,11 @@ function renderTicket(t) {
 
   const allEnd = t.stages.deploy.endedAt ?? (t.status === "done" ? t.updatedAt : null);
   const members = [
-    `<div class="member lead"><div class="n"><span class="m-ico">${OFFICE_ICON.lead}</span>${team.lead.name}</div><div class="r">${team.lead.role}</div>
+    `<div class="member lead m-lead"><div class="n"><span class="m-ico">${OFFICE_ICON.lead}</span>${team.lead.name}</div><div class="r">${team.lead.role}</div>
       <div class="s">${STATUS[t.status] ?? t.status}</div>${span(t.stages.analysis.startedAt ?? t.createdAt, allEnd, "전체 ")}</div>`,
     ...STAGES.map((k) => {
       const s = t.stages[k];
-      return `<div class="member st-${s.status} ${k === selectedStage ? "sel" : ""}" data-stage="${k}">
+      return `<div class="member m-${k} st-${s.status} ${k === selectedStage ? "sel" : ""}" data-stage="${k}">
         <div class="n"><span class="m-ico">${OFFICE_ICON[k] ?? ""}</span>${team[k].name}</div><div class="r">${team[k].role}</div>
         <div class="s"><span class="dot"></span>${STAGE_STATUS[s.status]}${s.attempts > 1 ? ` (${s.attempts}회차)` : ""}</div>${span(s.startedAt, s.endedAt)}</div>`;
     }),

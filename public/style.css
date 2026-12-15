@@ -89,6 +89,21 @@ h2 { margin: 0 0 4px; font-size: 20px; }
 .member .s { font-size: 12px; margin-top: 4px; }
 .member .d { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .member .d.tm { margin-top: 0; font-variant-numeric: tabular-nums; }
+/* 단계별 카드 색: 채도를 낮춘 파스텔 톤 (테마 배경과 섞어 다크 테마에서도 은은하게) */
+.member.m-lead { --mc: #7c8db5; }        /* 슬레이트 블루 */
+.member.m-analysis { --mc: #6fa3c7; }    /* 더스티 블루 */
+.member.m-design { --mc: #a294d4; }      /* 라벤더 */
+.member.m-development { --mc: #7fb08f; } /* 세이지 */
+.member.m-test { --mc: #e0a080; }        /* 피치 */
+.member.m-deploy { --mc: #cc8aa3; }      /* 모브 로즈 */
+.member[class*="m-"] {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--mc) 42%, var(--panel)), color-mix(in srgb, var(--mc) 22%, var(--panel)));
+  border-color: color-mix(in srgb, var(--mc) 65%, var(--line));
+  box-shadow: inset 0 4px 0 var(--mc);
+}
+.member[class*="m-"] .m-ico { background: color-mix(in srgb, var(--mc) 45%, var(--panel)); }
+.member[class*="m-"] .r, .member[class*="m-"] .d { color: color-mix(in srgb, var(--text, currentColor) 70%, var(--mc)); }
+.member[class*="m-"]:hover { border-color: color-mix(in srgb, var(--mc) 70%, var(--line)); }
 .member.sel { outline: 2px solid var(--accent); }
 .member.st-running { border-color: var(--run); }
 .member.st-running .s { color: var(--run); }
