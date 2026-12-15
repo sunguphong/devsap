@@ -83,7 +83,8 @@ h2 { margin: 0 0 4px; font-size: 20px; }
 .team { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .member { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; position: relative; }
 .member.lead { border-color: var(--accent-line); background: var(--accent-bg); cursor: default; }
-.member .n { font-weight: 600; font-size: 13px; }
+.member .n { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.member .m-ico { font-size: 17px; width: 30px; height: 30px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; flex: none; }
 .member .r { font-size: 11px; color: var(--muted); min-height: 32px; }
 .member .s { font-size: 12px; margin-top: 4px; }
 .member .d { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -113,6 +114,20 @@ input, textarea, select { display: block; width: 100%; font: inherit; padding: 7
 
 .review { border-left: 3px solid var(--ok); padding: 6px 10px; background: var(--ok-bg); margin-bottom: 12px; font-size: 13px; }
 .review.revise { border-color: var(--warn); background: var(--warn-bg); }
+.review { padding: 10px 14px; line-height: 1.65; }
+.prose { margin-top: 6px; }
+.prose p { margin: 0 0 8px; }
+.prose p.lead { font-weight: 600; }
+.prose ul { margin: 0 0 8px; padding-left: 20px; }
+.prose li { margin: 0 0 6px; }
+.prose p.note { color: var(--muted); font-size: 12px; }
+.prose > :last-child { margin-bottom: 0; }
+.logs .fold { display: inline; }
+.logs .fold summary { display: inline; cursor: pointer; list-style: none; }
+.logs .fold summary::-webkit-details-marker { display: none; }
+.logs .fold[open] summary .sub { display: none; }
+.logs .fold .prose { margin: 6px 0 2px; padding: 8px 10px; background: var(--bg); border-radius: 8px; }
+.logs .fold .prose .lead { display: none; }
 .out .k { font-weight: 600; margin: 10px 0 4px; font-size: 13px; }
 .out ul { margin: 0; padding-left: 18px; }
 .out table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0; }

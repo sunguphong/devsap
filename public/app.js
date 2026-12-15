@@ -123,6 +123,54 @@ async function refresh() {
 
 // ---------- 산출물 렌더링 ----------
 
+/** PL·AI 보고처럼 한 덩어리로 온 긴 문장을 읽기 쉽게: 결론 문장 / 단락 / 첫째·둘째 항목 / 괄호 메모로 나눈다.
+ *  줄바꿈·'- ' 항목이 이미 있으면 그 구조를 그대로 쓴다 */
+const ENUM_RE = /^(첫째|둘째|셋째|넷째|다섯째|여섯째|마지막으로|[①-⑩]|\d{1,2}[.)]\s)/;
+const BREAK_RE = /^(다만|단,|그리고|또한|한편|따라서|그래서|결론|요약|지금은|지금|이번|참고로|추가로|이 밖에)/;
+function splitSentences(s) {
+  return s.replace(/\s+/g, " ").trim()
+    .split(/(?<=(?:[다요죠음함됨임]\.|[.!?]\)))\s+(?=\S)|(?<=[다요]\.)(?=\()|\s+(?=(?:첫째|둘째|셋째|넷째|다섯째|[①-⑩])[,.\s])/)
+    .map((x) => x.trim()).filter(Boolean);
+}
+function prose(text) {
+  const s = String(text ?? "").trim();
+  if (!s) return "";
+  const lines = s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  if (lines.length > 1) {
+    let out = "", list = [];
+    const flush = () => { if (list.length) out += `<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`; list = []; };
+    lines.forEach((l, i) => {
+      const m = l.match(/^(?:[-*•·]|\d{1,2}[.)])\s+(.*)$/);
+      if (m) list.push(m[1]);
+      else { flush(); out += `<p${i === 0 ? ` class="lead"` : ""}>${esc(l)}</p>`; }
+    });
+    flush();
+    return `<div class="prose">${out}</div>`;
+  }
+  const sent = splitSentences(s);
+  if (sent.length <= 2) return `<div class="prose"><p>${esc(s)}</p></div>`;
+  let out = `<p class="lead">${esc(sent[0])}</p>`, para = [], list = null;
+  const flushPara = () => { if (para.length) out += `<p>${esc(para.join(" "))}</p>`; para = []; };
+  const flushList = () => { if (list?.length) out += `<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`; list = null; };
+  for (const x of sent.slice(1)) {
+    if (/^\(.*\)$/.test(x)) { flushPara(); flushList(); out += `<p class="note">${esc(x.slice(1, -1))}</p>`; continue; }
+    if (ENUM_RE.test(x)) { flushPara(); (list ??= []).push(x); continue; }
+    if (list && !BREAK_RE.test(x)) { list[list.length - 1] += " " + x; continue; }
+    flushList();
+    if (BREAK_RE.test(x) || para.length >= 2) flushPara();
+    para.push(x);
+  }
+  flushPara(); flushList();
+  return `<div class="prose">${out}</div>`;
+}
+/** 진행 기록처럼 좁은 곳: 짧으면 그대로, 길면 첫 문장만 보이고 펼치면 나눈 본문 */
+function proseFold(text) {
+  const s = String(text ?? "");
+  if (s.length < 160) return esc(s);
+  const first = splitSentences(s)[0] ?? s.slice(0, 120);
+  return `<details class="fold"><summary>${esc(first)} <span class="sub">더 보기</span></summary>${prose(s)}</details>`;
+}
+
 function md(s) {
   const lines = esc(s).split("\n");
   let html = "", list = false, code = false, table = false;
@@ -262,12 +310,12 @@ function renderTicket(t) {
 
   const allEnd = t.stages.deploy.endedAt ?? (t.status === "done" ? t.updatedAt : null);
   const members = [
-    `<div class="member lead"><div class="n">📋 ${team.lead.name}</div><div class="r">${team.lead.role}</div>
+    `<div class="member lead"><div class="n"><span class="m-ico">${OFFICE_ICON.lead}</span>${team.lead.name}</div><div class="r">${team.lead.role}</div>
       <div class="s">${STATUS[t.status] ?? t.status}</div>${span(t.stages.analysis.startedAt ?? t.createdAt, allEnd, "전체 ")}</div>`,
     ...STAGES.map((k) => {
       const s = t.stages[k];
       return `<div class="member st-${s.status} ${k === selectedStage ? "sel" : ""}" data-stage="${k}">
-        <div class="n">${team[k].name}</div><div class="r">${team[k].role}</div>
+        <div class="n"><span class="m-ico">${OFFICE_ICON[k] ?? ""}</span>${team[k].name}</div><div class="r">${team[k].role}</div>
         <div class="s"><span class="dot"></span>${STAGE_STATUS[s.status]}${s.attempts > 1 ? ` (${s.attempts}회차)` : ""}</div>${span(s.startedAt, s.endedAt)}</div>`;
     }),
   ].join("");
@@ -295,7 +343,7 @@ function renderTicket(t) {
     const icon = { ok: "✅", warn: "⚠️", issue: "❌" };
     const checks = [...(v.checks ?? [])].sort((a, b) => ["issue", "warn", "ok"].indexOf(a.result) - ["issue", "warn", "ok"].indexOf(b.result));
     return `<div class="verify ${v.verdict}"><b>🤖 AI 검증 결과</b> <span class="badge ${cls}">${label}</span> ${head}
-      <div style="margin:4px 0">${esc(v.summary)}</div>
+      <div style="margin:4px 0">${prose(v.summary)}</div>
       <details ${v.verdict !== "pass" ? "open" : ""}><summary class="sub" style="margin:0;cursor:pointer">검증 항목 ${checks.length}개 (확인 필요 ${checks.filter((c) => c.result !== "ok").length})</summary>
         <ul class="checks">${checks.map((c) => `<li class="${c.result}">${icon[c.result] ?? ""} <b>${esc(c.item)}</b> — ${esc(c.detail)}</li>`).join("")}</ul></details>
       ${v.directive ? `<div style="margin-top:4px"><b>제안 수정 지시${v.send_back_to && v.send_back_to !== k ? ` (${team[v.send_back_to].name})` : ""}:</b> ${esc(v.directive)}</div>` : ""}
@@ -323,7 +371,7 @@ function renderTicket(t) {
     const idx = WORK_STAGES.indexOf(k);
     const rec = r?.decision === "revise";
     gate = `<div class="card gate"><h3>📨 ${team[k].name} 결과 보고 — 팀장 승인 필요</h3>
-      ${r ? `<div class="review ${rec ? "revise" : ""}"><b>PL 의견 (권고: ${rec ? "수정" : "승인"})</b> — ${esc(r.summary)}${rec && r.feedback ? `<div style="margin-top:4px"><b>제안 수정 지시:</b> ${esc(r.feedback)}</div>` : ""}</div>` : ""}
+      ${r ? `<div class="review ${rec ? "revise" : ""}"><b>PL 의견 (권고: ${rec ? "수정" : "승인"})</b>${prose(r.summary)}${rec && r.feedback ? `<div style="margin-top:6px"><b>제안 수정 지시</b>${prose(r.feedback)}</div>` : ""}</div>` : ""}
       <p class="sub" style="margin:0 0 10px">아래 산출물을 확인하고 승인하면 ${idx < WORK_STAGES.length - 1 ? `<b>${team[WORK_STAGES[idx + 1]].name}</b> 단계로 넘어갑니다.` : "<b>개발계 반영 승인</b> 단계로 넘어갑니다."}</p>
       ${verifyPanel(k)}
       <div class="row end">${verifyBtn(k, "verifyGate")}<button class="primary" id="approveStage">✅ 승인하고 다음 단계로</button></div>
@@ -393,7 +441,7 @@ function renderTicket(t) {
     : "";
 
   const review = st.review && selectedStage !== "deploy"
-    ? `<div class="review ${st.review.decision === "revise" ? "revise" : ""}"><b>PL 의견 (권고: ${st.review.decision === "approve" ? "승인" : "수정"})</b> — ${esc(st.review.summary)}</div>`
+    ? `<div class="review ${st.review.decision === "revise" ? "revise" : ""}"><b>PL 의견 (권고: ${st.review.decision === "approve" ? "승인" : "수정"})</b>${prose(st.review.summary)}</div>`
     : "";
   const directives = st.directives?.length
     ? `<div class="review revise"><b>팀장 수정 지시 이력</b><ul style="margin:4px 0 0;padding-left:18px">${st.directives
@@ -431,7 +479,7 @@ function renderTicket(t) {
             : `<p class="sub" style="margin:0 0 8px">분석~테스트가 모두 승인되거나 개발계 반영이 끝나면 PL이 자동으로 정리합니다.</p>`}
           <div class="row end"><button id="lessons" ${t.learning ? "disabled" : ""}>${t.learning ? "정리 중..." : "지금 정리하기"}</button></div></div>
         <div class="card"><h3>진행 기록</h3><div class="logs">${[...t.logs].reverse().map((l) =>
-          `<div><span class="time">${new Date(l.at).toLocaleTimeString()}</span><span class="a">${esc(l.agent)}</span><span class="text">${esc(l.text)}</span></div>`).join("")}</div></div>
+          `<div><span class="time">${new Date(l.at).toLocaleTimeString()}</span><span class="a">${esc(l.agent)}</span><span class="text">${proseFold(l.text)}</span></div>`).join("")}</div></div>
         <div class="card"><h3>개발 요청 원문</h3><div class="md">${md(t.request)}</div>${attCard}${applied.length ? `<h3 style="margin-top:12px">반영된 요구사항 변경</h3><ul class="lessons">${applied.map((c) => `<li><b>${c.id}</b> ${esc(c.text)} <span class="sub">${c.decidedAt ? new Date(c.decidedAt).toLocaleDateString() : ""}</span></li>`).join("")}</ul>` : ""}</div>
       </div>
     </div>`;

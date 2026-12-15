@@ -17,7 +17,7 @@ const SCHEMA = {
   type: "object",
   properties: {
     verdict: { type: "string", enum: ["pass", "warn", "fail"], description: "pass=승인해도 됨, warn=승인 가능하나 확인 권장, fail=수정 필요" },
-    summary: { type: "string", description: "팀장 보고 2~4문장. 비개발자도 이해할 수 있게" },
+    summary: { type: "string", description: "팀장 보고. 비개발자도 이해할 수 있게. 첫 줄은 결론 한 문장, 이어서 줄바꿈하고 근거·확인 필요 사항은 '- '로 시작하는 짧은 항목으로 나눈다" },
     checks: {
       type: "array",
       items: {

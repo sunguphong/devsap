@@ -43,7 +43,7 @@ const REVIEW_SCHEMA = {
   type: "object",
   properties: {
     decision: { type: "string", enum: ["approve", "revise"], description: "팀장에게 드리는 권고" },
-    summary: { type: "string", description: "팀장 보고 2~4문장. 수정 지시 재작업이면 반영 내용 포함" },
+    summary: { type: "string", description: "팀장 보고. 첫 줄은 결론 한 문장, 이어서 줄바꿈하고 근거·확인 필요 사항은 '- '로 시작하는 짧은 항목(한 항목 1~2문장)으로 나눈다. 수정 지시 재작업이면 반영 내용 포함" },
     feedback: { type: "string", description: "revise 권고일 때 수정 지시 초안, 아니면 빈 문자열" },
     send_back_to: { type: "string", enum: WORK_STAGES, description: "revise 권고일 때 다시 작업할 단계" },
   },
